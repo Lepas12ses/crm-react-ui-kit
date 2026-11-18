@@ -1,15 +1,14 @@
-import { HTMLAttributes } from 'react';
+import { HTMLAttributes, Ref } from 'react';
 
 import { DropdownListThemeType } from './DropdownList.theme';
 
-export interface DropdownListProps
-  extends Omit<HTMLAttributes<HTMLUListElement>, 'onSelect'> {
+export interface DropdownListProps extends HTMLAttributes<HTMLDivElement> {
   /**
    * Object with CSS theme properties.
    */
   theme: DropdownListThemeType;
   /**
-   * Child elements that will be displayed inside the component.
+   * Content of the list, scrolled inside the component.
    */
   children: React.ReactNode;
   /**
@@ -17,27 +16,11 @@ export interface DropdownListProps
    */
   className?: string;
   /**
-   * Custom CSS class for a list item.
-   */
-  itemClassName?: string;
-  /**
    * Flag indicates whether the component is in the open state.
    */
   isOpened?: boolean;
   /**
-   * A callback that works on selecting a list item.
+   * Ref to the scrollable viewport of the list.
    */
-  onSelect?: (index: number) => void;
-  /**
-   * A callback that works on opening/closing a component.
-   */
-  onToggle?: (toggle: boolean) => void;
-  /**
-   * A callback that works on changing the active element in the list.
-   */
-  onHoveredIndexChange?: (index: number) => void;
-  /**
-   * Index of the hovered element.
-   */
-  hoveredIndex?: number;
+  viewportRef?: Ref<HTMLDivElement>;
 }

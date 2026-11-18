@@ -4,10 +4,30 @@ import '@testing-library/jest-dom';
 
 import { SelectButtonLightTheme } from '@ui-kit/components/SelectButton';
 
+import { noop } from '@ui-kit/utils';
+
 import { Select, SelectArrowTheme, SelectItemTheme, SelectListTheme } from '..';
 
 import { SelectItem } from '../Select.types';
 import { SelectRootTheme } from '../Select.theme';
+
+/**
+ * jsdom has no ResizeObserver, Radix ScrollArea inside the list needs one.
+ */
+class ResizeObserverMock {
+  observe = noop;
+
+  unobserve = noop;
+
+  disconnect = noop;
+}
+
+beforeAll(() => {
+  Object.defineProperty(window, 'ResizeObserver', {
+    configurable: true,
+    value: ResizeObserverMock,
+  });
+});
 
 const defaultItems: SelectItem[] = [
   {
@@ -124,5 +144,52 @@ describe('Select', () => {
     renderSelect({ defaultValue: defaultItems[1] });
 
     expect(screen.getByText('Option 2')).toBeInTheDocument();
+  });
+
+  it('should focus the list when opened', () => {
+    renderSelect();
+
+    fireEvent.click(screen.getByRole('button'));
+
+    expect(document.activeElement).toBe(screen.getByRole('list'));
+  });
+
+  describe('keyboard navigation', () => {
+    it('should select the hovered item with Enter', () => {
+      const { onChangeMock } = renderSelect();
+
+      fireEvent.click(screen.getByRole('button'));
+
+      const list = screen.getByRole('list');
+
+      fireEvent.keyDown(list, { code: 'ArrowDown' });
+      fireEvent.keyDown(list, { code: 'ArrowDown' });
+      fireEvent.keyDown(list, { code: 'Enter' });
+
+      expect(onChangeMock).toHaveBeenCalledWith(defaultItems[1]);
+      expect(screen.queryByRole('list')).not.toBeInTheDocument();
+    });
+
+    it('should wrap around from the first item to the last one', () => {
+      const { onChangeMock } = renderSelect({ defaultValue: defaultItems[0] });
+
+      fireEvent.click(screen.getByRole('button'));
+
+      const list = screen.getByRole('list');
+
+      fireEvent.keyDown(list, { code: 'ArrowUp' });
+      fireEvent.keyDown(list, { code: 'Space' });
+
+      expect(onChangeMock).toHaveBeenCalledWith(defaultItems[2]);
+    });
+
+    it('should close the list with Escape', () => {
+      renderSelect();
+
+      fireEvent.click(screen.getByRole('button'));
+      fireEvent.keyDown(screen.getByRole('list'), { code: 'Escape' });
+
+      expect(screen.queryByRole('list')).not.toBeInTheDocument();
+    });
   });
 });

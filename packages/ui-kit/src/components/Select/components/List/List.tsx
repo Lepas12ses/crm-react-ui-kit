@@ -1,12 +1,16 @@
 import React, {
   forwardRef,
+  MutableRefObject,
   useCallback,
   useEffect,
   useMemo,
   useRef,
 } from 'react';
 
-import { useOnOutsideClick } from '@kommo-crm/react-hooks';
+import {
+  useKeyboardListNavigation,
+  useOnOutsideClick,
+} from '@kommo-crm/react-hooks';
 
 import { Portal } from '@ui-kit/components/Portal';
 
@@ -21,6 +25,8 @@ import { useSelectContext } from '../../Select.context';
 import { SelectItem } from '../../Select.types';
 
 import { ListPortalProps, ListProps } from './List.props';
+
+import s from './List.module.css';
 
 type L = HTMLUListElement;
 
@@ -66,6 +72,8 @@ export const List = forwardRef<L, ListProps>((props, ref) => {
     return { items: itemsChildren, itemsMap: map };
   }, [children]);
 
+  const containerRef = useRef<HTMLDivElement>(null);
+  const viewportRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
 
   const handleOutsideClick = useCallback(() => {
@@ -75,7 +83,7 @@ export const List = forwardRef<L, ListProps>((props, ref) => {
   }, [isOpened]);
 
   useOnOutsideClick({
-    ref: listRef,
+    ref: containerRef,
     handler: handleOutsideClick,
   });
 
@@ -97,6 +105,21 @@ export const List = forwardRef<L, ListProps>((props, ref) => {
     [onChange, items]
   );
 
+  const { onKeyDown } = useKeyboardListNavigation({
+    itemsLength: items.length,
+    onSelect: handleItemSelect,
+    onToggle: handleListToggle,
+    isOpened,
+    /**
+     * The hook scrolls the element it gets and uses only its HTMLElement API,
+     * so the viewport fits despite the HTMLUListElement type.
+     */
+    listRef:
+      viewportRef as MutableRefObject<HTMLElement> as MutableRefObject<HTMLUListElement>,
+    hoveredIndex: value ? itemsMap[value.value] : hoveredIndex,
+    onHoveredIndexChange: handleHoveredIndexChange,
+  });
+
   useEffect(() => {
     /**
      * When opening the list, we transfer focus to it.
@@ -110,15 +133,20 @@ export const List = forwardRef<L, ListProps>((props, ref) => {
     <ListPortal container={container}>
       <BaseList
         className={className}
-        ref={mergeRefs(listRef, ref)}
+        ref={containerRef}
+        viewportRef={viewportRef}
         isOpened={isOpened}
         theme={theme}
-        onHoveredIndexChange={handleHoveredIndexChange}
-        onToggle={handleListToggle}
-        onSelect={handleItemSelect}
-        hoveredIndex={value ? itemsMap[value.value] : hoveredIndex}
       >
-        {children}
+        <ul
+          ref={mergeRefs(listRef, ref)}
+          className={s.list}
+          role="list"
+          tabIndex={0}
+          onKeyDown={onKeyDown}
+        >
+          {children}
+        </ul>
       </BaseList>
     </ListPortal>
   );
