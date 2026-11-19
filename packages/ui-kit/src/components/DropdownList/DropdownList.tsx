@@ -21,6 +21,7 @@ export const DropdownList = forwardRef<D, DropdownListProps>((props, ref) => {
     theme,
     children,
     isOpened,
+    placement = 'bottom',
     viewportRef,
     ...rest
   } = props;
@@ -31,7 +32,12 @@ export const DropdownList = forwardRef<D, DropdownListProps>((props, ref) => {
     isOpened && (
       <div
         ref={ref}
-        className={cx(s.list, themeClassName, className)}
+        className={cx(
+          s.list,
+          themeClassName,
+          { [s.listToTop]: placement === 'top' },
+          className
+        )}
         {...rest}
       >
         <ScrollArea

@@ -2,7 +2,6 @@ import React, {
   forwardRef,
   MutableRefObject,
   useCallback,
-  useEffect,
   useMemo,
   useRef,
 } from 'react';
@@ -23,6 +22,8 @@ import { noop } from '@ui-kit/utils';
 import { useSelectContext } from '../../Select.context';
 
 import { SelectItem } from '../../Select.types';
+
+import { useListPlacement } from './hooks';
 
 import { ListPortalProps, ListProps } from './List.props';
 
@@ -76,11 +77,17 @@ export const List = forwardRef<L, ListProps>((props, ref) => {
   const viewportRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
 
+  const placement = useListPlacement({
+    isOpened,
+    listRef: containerRef,
+    focusRef: listRef,
+  });
+
   const handleOutsideClick = useCallback(() => {
     if (isOpened) {
       onOpen(false);
     }
-  }, [isOpened]);
+  }, [isOpened, onOpen]);
 
   useOnOutsideClick({
     ref: containerRef,
@@ -120,15 +127,6 @@ export const List = forwardRef<L, ListProps>((props, ref) => {
     onHoveredIndexChange: handleHoveredIndexChange,
   });
 
-  useEffect(() => {
-    /**
-     * When opening the list, we transfer focus to it.
-     */
-    if (isOpened) {
-      listRef.current?.focus();
-    }
-  }, [isOpened]);
-
   return (
     <ListPortal container={container}>
       <BaseList
@@ -136,6 +134,7 @@ export const List = forwardRef<L, ListProps>((props, ref) => {
         ref={containerRef}
         viewportRef={viewportRef}
         isOpened={isOpened}
+        placement={placement}
         theme={theme}
       >
         <ul

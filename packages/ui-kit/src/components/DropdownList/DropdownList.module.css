@@ -30,3 +30,8 @@
   min-height: 0;
   margin-right: calc(-1 * var(--crm-ui-kit-list-padding-right));
 }
+
+.listToTop {
+  top: auto;
+  bottom: var(--crm-ui-kit-list-to-top-bottom, 0px);
+}

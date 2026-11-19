@@ -2,6 +2,8 @@ import { HTMLAttributes, Ref } from 'react';
 
 import { DropdownListThemeType } from './DropdownList.theme';
 
+export type DropdownListPlacement = 'top' | 'bottom';
+
 export interface DropdownListProps extends HTMLAttributes<HTMLDivElement> {
   /**
    * Object with CSS theme properties.
@@ -19,6 +21,12 @@ export interface DropdownListProps extends HTMLAttributes<HTMLDivElement> {
    * Flag indicates whether the component is in the open state.
    */
   isOpened?: boolean;
+  /**
+   * Vertical placement of the list relative to its anchor.
+   * Controlled internally by the consuming component (e.g. Select),
+   * which resolves it from the available viewport space. Defaults to 'bottom'.
+   */
+  placement?: DropdownListPlacement;
   /**
    * Ref to the scrollable viewport of the list.
    */
