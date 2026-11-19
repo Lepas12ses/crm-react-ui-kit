@@ -1,6 +1,16 @@
-import { type RefObject, useLayoutEffect, useRef, useState } from 'react';
+import {
+  type RefObject,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 
 import { type DropdownListPlacement } from '@ui-kit/components/DropdownList';
+
+import { useFrameThrottle } from './useFrameThrottle';
+import { useRerender } from './useRerender';
+import { useResizeObserver } from './useResizeObserver';
 
 export type UseListPlacementOptions = {
   /**
@@ -63,6 +73,11 @@ const resolveListPlacement = (
  * placement fits (e.g. not enough space above or below). When the list in
  * "top" placement resolves back to "bottom", we accept "bottom" as the final
  * placement and skip re-resolving on the next run.
+ *
+ * While the list is open, scroll, resize and list size changes resolve
+ * the placement again from 'bottom', at most once per frame. The list is
+ * focused only once per opening: focusing on every update would scroll
+ * the page.
  */
 export const useListPlacement = ({
   isOpened,
@@ -70,11 +85,21 @@ export const useListPlacement = ({
   focusRef,
 }: UseListPlacementOptions): DropdownListPlacement => {
   const preferBottomFallbackRef = useRef(false);
+  const isFocusedRef = useRef(false);
   const [placement, setPlacement] = useState<DropdownListPlacement>('bottom');
+  const { revision, rerender } = useRerender();
 
   useLayoutEffect(() => {
+    const focusOnce = () => {
+      if (!isFocusedRef.current) {
+        isFocusedRef.current = true;
+        focusRef.current?.focus();
+      }
+    };
+
     if (!isOpened) {
       preferBottomFallbackRef.current = false;
+      isFocusedRef.current = false;
       setPlacement('bottom');
 
       return;
@@ -87,7 +112,7 @@ export const useListPlacement = ({
     }
 
     if (preferBottomFallbackRef.current) {
-      focusRef.current?.focus();
+      focusOnce();
 
       return;
     }
@@ -95,7 +120,7 @@ export const useListPlacement = ({
     const nextPlacement = resolveListPlacement(placement, listEl);
 
     if (nextPlacement === placement) {
-      focusRef.current?.focus();
+      focusOnce();
 
       return;
     }
@@ -105,7 +130,54 @@ export const useListPlacement = ({
     }
 
     setPlacement(nextPlacement);
-  }, [isOpened, placement, listRef, focusRef]);
+  }, [isOpened, placement, revision, listRef, focusRef]);
+
+  const resetPlacement = () => {
+    preferBottomFallbackRef.current = false;
+    setPlacement('bottom');
+    /**
+     * The placement may already be 'bottom',
+     * the rerender makes the layout effect measure the list anyway.
+     */
+    rerender();
+  };
+
+  const { throttledCallback: handleChange } = useFrameThrottle({
+    callback: resetPlacement,
+  });
+
+  useResizeObserver({ targets: [listRef], onResize: handleChange });
+
+  useEffect(() => {
+    const listEl = listRef.current;
+
+    if (!isOpened || !listEl) {
+      return;
+    }
+
+    /**
+     * Scrolling inside the list does not move it.
+     */
+    const handleScroll = (event: Event) => {
+      if (event.target instanceof Node && listEl.contains(event.target)) {
+        return;
+      }
+
+      handleChange();
+    };
+
+    /**
+     * Capture catches the scroll of any scrollable ancestor,
+     * scroll events do not bubble.
+     */
+    window.addEventListener('scroll', handleScroll, true);
+    window.addEventListener('resize', handleChange);
+
+    return () => {
+      window.removeEventListener('scroll', handleScroll, true);
+      window.removeEventListener('resize', handleChange);
+    };
+  }, [isOpened, listRef, handleChange]);
 
   return placement;
 };

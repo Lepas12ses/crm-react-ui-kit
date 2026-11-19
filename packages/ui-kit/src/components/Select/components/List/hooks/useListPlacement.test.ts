@@ -1,4 +1,6 @@
-import { renderHook } from '@testing-library/react';
+import { act, renderHook } from '@testing-library/react';
+
+import { noop } from '@ui-kit/utils';
 
 import { type DropdownListPlacement } from '@ui-kit/components/DropdownList';
 
@@ -69,6 +71,24 @@ const renderUseListPlacement = (
   );
 };
 
+/**
+ * jsdom has no ResizeObserver, the hook observes the list size with it.
+ */
+class ResizeObserverMock {
+  observe = noop;
+
+  unobserve = noop;
+
+  disconnect = noop;
+}
+
+beforeAll(() => {
+  Object.defineProperty(window, 'ResizeObserver', {
+    configurable: true,
+    value: ResizeObserverMock,
+  });
+});
+
 describe('useListPlacement', () => {
   const originalInnerHeight = window.innerHeight;
 
@@ -81,6 +101,7 @@ describe('useListPlacement', () => {
 
   afterEach(() => {
     setViewportHeight(originalInnerHeight);
+    jest.useRealTimers();
   });
 
   it('should default to "bottom" while closed', () => {
@@ -166,5 +187,90 @@ describe('useListPlacement', () => {
 
     rerender({ isOpened: false });
     expect(result.current).toBe('bottom');
+  });
+
+  it('should flip to "top" when the open list starts to overflow after a resize', () => {
+    jest.useFakeTimers();
+    setViewportHeight(600);
+
+    const { el, setTriggerRect, setCurrentPlacement } =
+      createTriggerAwareListEl(250);
+
+    /**
+     * Space below (600 - 300 = 300) fits 250 until the viewport shrinks.
+     */
+    setTriggerRect({ top: 260, bottom: 300 });
+
+    const { result, rerender } = renderUseListPlacement(
+      el,
+      setCurrentPlacement
+    );
+
+    rerender({ isOpened: true });
+    expect(result.current).toBe('bottom');
+
+    setViewportHeight(500);
+
+    act(() => {
+      window.dispatchEvent(new Event('resize'));
+      jest.runOnlyPendingTimers();
+    });
+
+    expect(result.current).toBe('top');
+  });
+
+  it('should flip back to "bottom" when a scroll frees the space below', () => {
+    jest.useFakeTimers();
+    setViewportHeight(500);
+
+    const { el, setTriggerRect, setCurrentPlacement } =
+      createTriggerAwareListEl(250);
+
+    setTriggerRect({ top: 360, bottom: 400 });
+
+    const { result, rerender } = renderUseListPlacement(
+      el,
+      setCurrentPlacement
+    );
+
+    rerender({ isOpened: true });
+    expect(result.current).toBe('top');
+
+    setTriggerRect({ top: 60, bottom: 100 });
+
+    act(() => {
+      document.dispatchEvent(new Event('scroll'));
+      jest.runOnlyPendingTimers();
+    });
+
+    expect(result.current).toBe('bottom');
+  });
+
+  it('should ignore the scroll inside the list', () => {
+    jest.useFakeTimers();
+    setViewportHeight(500);
+
+    const { el, setTriggerRect, setCurrentPlacement } =
+      createTriggerAwareListEl(250);
+
+    document.body.appendChild(el);
+    setTriggerRect({ top: 360, bottom: 400 });
+
+    const { result, rerender } = renderUseListPlacement(
+      el,
+      setCurrentPlacement
+    );
+
+    rerender({ isOpened: true });
+    setTriggerRect({ top: 60, bottom: 100 });
+
+    act(() => {
+      el.dispatchEvent(new Event('scroll'));
+      jest.runOnlyPendingTimers();
+    });
+
+    expect(result.current).toBe('top');
+
+    el.remove();
   });
 });
