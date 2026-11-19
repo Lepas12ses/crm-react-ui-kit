@@ -2,6 +2,8 @@ import { HTMLAttributes, ReactElement } from 'react';
 
 import { type DropdownListThemeType } from '@ui-kit/components/DropdownList';
 
+import { type CollisionBoundary } from './utils';
+
 export type ListPortalProps = {
   /**
    * Select List.
@@ -26,6 +28,13 @@ export type ListProps = Omit<
      * Custom CSS class for component.
      */
     className?: string;
+    /**
+     * The elements used as the collision boundary.
+     * By default this is the viewport, though you can provide
+     * additional elements to be included in this check,
+     * e.g. the scrollable body of a modal.
+     */
+    collisionBoundary?: CollisionBoundary;
     /**
      * @deprecated Has no effect.
      */

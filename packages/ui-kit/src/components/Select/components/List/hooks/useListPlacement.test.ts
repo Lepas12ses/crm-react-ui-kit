@@ -54,14 +54,20 @@ const createTriggerAwareListEl = (listHeight: number) => {
 
 const renderUseListPlacement = (
   listEl: HTMLUListElement,
-  onPlacementRendered: (placement: DropdownListPlacement) => void
+  onPlacementRendered: (placement: DropdownListPlacement) => void,
+  collisionBoundary?: Element
 ) => {
   const listRef = { current: listEl };
   const focusRef = { current: listEl };
 
   return renderHook(
     ({ isOpened }) => {
-      const placement = useListPlacement({ isOpened, listRef, focusRef });
+      const placement = useListPlacement({
+        isOpened,
+        listRef,
+        focusRef,
+        collisionBoundary,
+      });
 
       onPlacementRendered(placement);
 
@@ -244,6 +250,44 @@ describe('useListPlacement', () => {
     });
 
     expect(result.current).toBe('bottom');
+  });
+
+  it('should flip to "top" when the list overflows the collision boundary', () => {
+    setViewportHeight(600);
+
+    const { el, setTriggerRect, setCurrentPlacement } =
+      createTriggerAwareListEl(250);
+
+    /**
+     * The viewport fits the list below (300 + 250 <= 600),
+     * the boundary ending at 400 does not.
+     */
+    setTriggerRect({ top: 260, bottom: 300 });
+
+    const boundary = document.createElement('div');
+
+    boundary.getBoundingClientRect = () => ({
+      top: 0,
+      bottom: 400,
+      height: 400,
+      left: 0,
+      right: 0,
+      width: 0,
+      x: 0,
+      y: 0,
+      toJSON: () => ({}),
+    });
+    Object.defineProperty(boundary, 'clientHeight', { value: 400 });
+
+    const { result, rerender } = renderUseListPlacement(
+      el,
+      setCurrentPlacement,
+      boundary
+    );
+
+    rerender({ isOpened: true });
+
+    expect(result.current).toBe('top');
   });
 
   it('should ignore the scroll inside the list', () => {

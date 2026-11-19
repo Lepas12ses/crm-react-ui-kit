@@ -44,7 +44,7 @@ const ListPortal = (props: ListPortalProps) => {
 };
 
 export const List = forwardRef<L, ListProps>((props, ref) => {
-  const { container, children, theme, className } = props;
+  const { container, children, theme, className, collisionBoundary } = props;
 
   const {
     isOpened,
@@ -81,6 +81,7 @@ export const List = forwardRef<L, ListProps>((props, ref) => {
     isOpened,
     listRef: containerRef,
     focusRef: listRef,
+    collisionBoundary,
   });
 
   const handleOutsideClick = useCallback(() => {

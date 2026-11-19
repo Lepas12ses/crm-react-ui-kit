@@ -8,6 +8,12 @@ import {
 
 import { type DropdownListPlacement } from '@ui-kit/components/DropdownList';
 
+import {
+  type CollisionBoundary,
+  type CollisionRect,
+  getCollisionRect,
+} from '../utils';
+
 import { useFrameThrottle } from './useFrameThrottle';
 import { useRerender } from './useRerender';
 import { useResizeObserver } from './useResizeObserver';
@@ -26,31 +32,36 @@ export type UseListPlacementOptions = {
    * Ref to the element that gets the focus when the list opens.
    */
   focusRef: RefObject<HTMLElement>;
+  /**
+   * Elements the list has to fit in besides the viewport.
+   */
+  collisionBoundary?: CollisionBoundary;
 };
 
 /**
  * Resolves the next vertical placement from the current one and the list
  * geometry.
  *
- * - From 'bottom': flips to 'top' only if the list overflows the viewport bottom.
+ * - From 'bottom': flips to 'top' only if the list overflows the bottom
+ *   of the collision rect.
  * - From 'top': falls back to 'bottom' if it overflows the top or is taller than
- *   the viewport (doesn't fit above either), otherwise stays 'top'.
+ *   the collision rect (doesn't fit above either), otherwise stays 'top'.
  */
 const resolveListPlacement = (
   placement: DropdownListPlacement,
-  listEl: HTMLElement
+  listEl: HTMLElement,
+  collisionRect: CollisionRect
 ): DropdownListPlacement => {
   const { top, bottom, height } = listEl.getBoundingClientRect();
-  const viewportHeight = window.innerHeight;
-  const overflowsBottom = bottom > viewportHeight;
-  const overflowsTop = top < 0;
-  const tallerThanViewport = height > viewportHeight;
+  const overflowsBottom = bottom > collisionRect.bottom;
+  const overflowsTop = top < collisionRect.top;
+  const tallerThanRect = height > collisionRect.bottom - collisionRect.top;
 
   if (placement === 'bottom') {
     return overflowsBottom ? 'top' : 'bottom';
   }
 
-  if (overflowsTop || tallerThanViewport) {
+  if (overflowsTop || tallerThanRect) {
     return 'bottom';
   }
 
@@ -83,7 +94,16 @@ export const useListPlacement = ({
   isOpened,
   listRef,
   focusRef,
+  collisionBoundary,
 }: UseListPlacementOptions): DropdownListPlacement => {
+  /**
+   * A boundary array passed inline is new on every render,
+   * as a dependency it would restart the placement on every render.
+   */
+  const collisionBoundaryRef = useRef(collisionBoundary);
+
+  collisionBoundaryRef.current = collisionBoundary;
+
   const preferBottomFallbackRef = useRef(false);
   const isFocusedRef = useRef(false);
   const [placement, setPlacement] = useState<DropdownListPlacement>('bottom');
@@ -117,7 +137,11 @@ export const useListPlacement = ({
       return;
     }
 
-    const nextPlacement = resolveListPlacement(placement, listEl);
+    const nextPlacement = resolveListPlacement(
+      placement,
+      listEl,
+      getCollisionRect({ boundary: collisionBoundaryRef.current })
+    );
 
     if (nextPlacement === placement) {
       focusOnce();
