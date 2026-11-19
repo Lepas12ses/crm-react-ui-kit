@@ -44,7 +44,14 @@ const ListPortal = (props: ListPortalProps) => {
 };
 
 export const List = forwardRef<L, ListProps>((props, ref) => {
-  const { container, children, theme, className, collisionBoundary } = props;
+  const {
+    container,
+    children,
+    theme,
+    className,
+    collisionBoundary,
+    avoidCollisions = true,
+  } = props;
 
   const {
     isOpened,
@@ -77,12 +84,21 @@ export const List = forwardRef<L, ListProps>((props, ref) => {
   const viewportRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
 
-  const placement = useListPlacement({
+  const { placement, setListRef } = useListPlacement({
     isOpened,
-    listRef: containerRef,
     focusRef: listRef,
     collisionBoundary,
+    avoidCollisions,
   });
+
+  /**
+   * A new callback ref on every render would reset the floating element
+   * and rerender the list again.
+   */
+  const containerRefs = useMemo(
+    () => mergeRefs<HTMLDivElement>(containerRef, setListRef),
+    [setListRef]
+  );
 
   const handleOutsideClick = useCallback(() => {
     if (isOpened) {
@@ -132,7 +148,7 @@ export const List = forwardRef<L, ListProps>((props, ref) => {
     <ListPortal container={container}>
       <BaseList
         className={className}
-        ref={containerRef}
+        ref={containerRefs}
         viewportRef={viewportRef}
         isOpened={isOpened}
         placement={placement}

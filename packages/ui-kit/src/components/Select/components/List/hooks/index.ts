@@ -1,1 +1,1 @@
-export { useListPlacement } from './useListPlacement';
+export { useListPlacement, type CollisionBoundary } from './useListPlacement';

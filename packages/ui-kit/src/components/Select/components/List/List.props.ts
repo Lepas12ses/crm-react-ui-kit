@@ -2,7 +2,7 @@ import { HTMLAttributes, ReactElement } from 'react';
 
 import { type DropdownListThemeType } from '@ui-kit/components/DropdownList';
 
-import { type CollisionBoundary } from './utils';
+import { type CollisionBoundary } from './hooks';
 
 export type ListPortalProps = {
   /**
@@ -35,6 +35,13 @@ export type ListProps = Omit<
      * e.g. the scrollable body of a modal.
      */
     collisionBoundary?: CollisionBoundary;
+    /**
+     * When true, flips the list above the Select if it does not fit below.
+     * Turn it off when the list is placed inside a custom container
+     * that cannot flip.
+     * @default true
+     */
+    avoidCollisions?: boolean;
     /**
      * @deprecated Has no effect.
      */
