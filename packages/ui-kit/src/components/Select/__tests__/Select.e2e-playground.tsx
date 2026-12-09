@@ -90,8 +90,19 @@ interface SelectContentProps {
   hasFooter?: boolean;
 }
 
+/**
+ * Three copies overflow the list max-height,
+ * so the items scroll while the footer stays under them.
+ */
+const repeatItems = (items: SelectItem[]): SelectItem[] =>
+  [0, 1, 2].flatMap((copy) =>
+    items.map((item) => ({ ...item, value: `${item.value}-${copy}` }))
+  );
+
 const SelectContent = (props: SelectContentProps) => {
   const { items, hasFooter } = props;
+
+  const listItems = hasFooter ? repeatItems(items) : items;
 
   return (
     <>
@@ -100,7 +111,7 @@ const SelectContent = (props: SelectContentProps) => {
         <Select.Arrow theme={SelectArrowTheme} />
       </Select.Button>
       <Select.List key="list" theme={ListTheme}>
-        {items.map((item, index) => (
+        {listItems.map((item, index) => (
           <Select.Item
             theme={SelectItemTheme}
             key={item.value}
@@ -127,7 +138,7 @@ const SelectPlayground = ({
         const content = <SelectContent items={items} hasFooter={hasFooter} />;
 
         return useHeightWrapper ? (
-          <div style={{ height: hasFooter ? '150px' : '110px' }}>{content}</div>
+          <div style={{ height: hasFooter ? '260px' : '110px' }}>{content}</div>
         ) : (
           content
         );
