@@ -47,5 +47,5 @@
 
 .listToTop {
   top: auto;
-  bottom: var(--crm-ui-kit-list-to-top-bottom, 0px);
+  bottom: var(--crm-ui-kit-list-to-top-bottom, var(--crm-ui-kit-list-top));
 }
