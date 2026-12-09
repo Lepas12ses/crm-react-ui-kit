@@ -1,4 +1,4 @@
-import { HTMLAttributes, Ref } from 'react';
+import { HTMLAttributes, ReactNode, Ref } from 'react';
 
 import { DropdownListThemeType } from './DropdownList.theme';
 
@@ -13,6 +13,11 @@ export interface DropdownListProps extends HTMLAttributes<HTMLDivElement> {
    * Content of the list, scrolled inside the component.
    */
   children: React.ReactNode;
+  /**
+   * Content under the scrolled one, stays in place while it scrolls.
+   * It is not clipped by the list, so its popups can go beyond it.
+   */
+  footer?: ReactNode;
   /**
    * Custom CSS class for component.
    */

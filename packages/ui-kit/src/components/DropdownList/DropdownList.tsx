@@ -23,6 +23,7 @@ export const DropdownList = forwardRef<D, DropdownListProps>((props, ref) => {
     isOpened,
     placement = 'bottom',
     viewportRef,
+    footer,
     ...rest
   } = props;
 
@@ -47,6 +48,8 @@ export const DropdownList = forwardRef<D, DropdownListProps>((props, ref) => {
         >
           {children}
         </ScrollArea>
+
+        {footer ? <div className={s.footer}>{footer}</div> : null}
       </div>
     )
   );

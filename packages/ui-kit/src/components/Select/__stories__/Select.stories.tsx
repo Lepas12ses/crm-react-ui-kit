@@ -17,6 +17,7 @@ import CopyIcon from '@ui-kit/icons/copy.svg';
 import DeleteIcon from '@ui-kit/icons/delete.svg';
 
 import { Badge, BadgeSafetyTheme } from '@ui-kit/components/Badge';
+import { Input, InputLightTheme } from '@ui-kit/components/Input';
 
 import { Select } from '../Select';
 import { SelectItem } from '../Select.types';
@@ -445,6 +446,73 @@ export const Directions: StoryObj = {
           theme={SelectRootTheme}
           value={DefaultSelectItems[0]}
         />
+      ))}
+    </div>
+  ),
+};
+
+const FooterSelect = (props: BaseSelectProps) => {
+  const [value, setValue] = useState<SelectProps['value']>(
+    DefaultSelectItems[0]
+  );
+  const [text, setText] = useState('');
+
+  const handleChange = (item: SelectItem) => {
+    setValue(item);
+  };
+
+  const handleTextChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    setText(event.target.value);
+  };
+
+  return (
+    <div style={{ width: 240 }}>
+      <Select.Root {...props} value={value} onChange={handleChange}>
+        <Select.Button theme={SelectButtonLightTheme}>
+          <Select.Value />
+          <Select.Arrow theme={SelectArrowTheme} />
+        </Select.Button>
+
+        <Select.List theme={SelectListTheme}>
+          {DefaultSelectItems.map((item, index) => (
+            <Select.Item
+              theme={SelectItemTheme}
+              key={item.value}
+              item={item}
+              index={index}
+            />
+          ))}
+
+          <Select.ListFooter style={{ padding: 8 }}>
+            <Input
+              theme={InputLightTheme}
+              value={text}
+              placeholder={i18n.t('Value')}
+              onChange={handleTextChange}
+            />
+          </Select.ListFooter>
+        </Select.List>
+      </Select.Root>
+    </div>
+  );
+};
+
+export const WithFooter: StoryObj = {
+  parameters: {
+    layout: 'fullscreen',
+  },
+  render: (props) => (
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        height: '100vh',
+      }}
+    >
+      {[0, 1].map((key) => (
+        <FooterSelect key={key} {...props} theme={SelectRootTheme} />
       ))}
     </div>
   ),

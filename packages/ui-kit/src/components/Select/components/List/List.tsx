@@ -1,6 +1,7 @@
 import React, {
   forwardRef,
   MutableRefObject,
+  ReactNode,
   useCallback,
   useMemo,
   useRef,
@@ -22,6 +23,8 @@ import { noop } from '@ui-kit/utils';
 import { useSelectContext } from '../../Select.context';
 
 import { SelectItem } from '../../Select.types';
+
+import { ListFooter } from '../ListFooter';
 
 import { useListPlacement } from './hooks';
 
@@ -62,22 +65,35 @@ export const List = forwardRef<L, ListProps>((props, ref) => {
     value,
   } = useSelectContext(DISPLAY_NAME);
 
-  const { items, itemsMap } = useMemo(() => {
+  const { items, itemsMap, itemElements, footerElements } = useMemo(() => {
     const map: Record<string, number> = {};
+    const elements: ReactNode[] = [];
+    const footers: ReactNode[] = [];
 
-    const itemsChildren = React.Children.toArray(children).map(
-      (child, index) => {
-        if (React.isValidElement(child)) {
-          map[child.props.item.value] = index;
-
-          return { ...child.props.item };
-        }
-
-        return {};
+    React.Children.toArray(children).forEach((child) => {
+      if (React.isValidElement(child) && child.type === ListFooter) {
+        footers.push(child);
+      } else {
+        elements.push(child);
       }
-    ) as SelectItem[];
+    });
 
-    return { items: itemsChildren, itemsMap: map };
+    const itemsChildren = elements.map((child, index) => {
+      if (React.isValidElement(child)) {
+        map[child.props.item.value] = index;
+
+        return { ...child.props.item };
+      }
+
+      return {};
+    }) as SelectItem[];
+
+    return {
+      items: itemsChildren,
+      itemsMap: map,
+      itemElements: elements,
+      footerElements: footers,
+    };
   }, [children]);
 
   const containerRef = useRef<HTMLDivElement>(null);
@@ -153,6 +169,7 @@ export const List = forwardRef<L, ListProps>((props, ref) => {
         isOpened={isOpened}
         placement={placement}
         theme={theme}
+        footer={footerElements.length > 0 ? footerElements : null}
       >
         <ul
           ref={mergeRefs(listRef, ref)}
@@ -161,7 +178,7 @@ export const List = forwardRef<L, ListProps>((props, ref) => {
           tabIndex={0}
           onKeyDown={onKeyDown}
         >
-          {children}
+          {itemElements}
         </ul>
       </BaseList>
     </ListPortal>

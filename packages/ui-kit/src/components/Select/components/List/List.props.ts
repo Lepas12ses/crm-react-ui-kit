@@ -1,4 +1,4 @@
-import { HTMLAttributes, ReactElement } from 'react';
+import { HTMLAttributes, ReactElement, ReactNode } from 'react';
 
 import { type DropdownListThemeType } from '@ui-kit/components/DropdownList';
 
@@ -8,7 +8,7 @@ export type ListPortalProps = {
   /**
    * Select List.
    */
-  children: ReactElement | JSX.Element[];
+  children: ReactElement;
   /**
    * The container in which to define the List.
    */
@@ -19,7 +19,13 @@ export type ListProps = Omit<
   HTMLAttributes<HTMLUListElement>,
   'onSelect' | 'children'
 > &
-  ListPortalProps & {
+  Omit<ListPortalProps, 'children'> & {
+    /**
+     * Items of the list and an optional `Select.ListFooter`.
+     * Every child except `Select.ListFooter` is an item:
+     * the `index` of an item counts only the items.
+     */
+    children: ReactNode;
     /**
      * Object with CSS theme properties.
      */
