@@ -36,9 +36,10 @@ export type ListProps = Omit<
     className?: string;
     /**
      * The elements used as the collision boundary.
-     * By default this is the viewport, though you can provide
-     * additional elements to be included in this check,
-     * e.g. the scrollable body of a modal.
+     * By default these are the clipping ancestors of the list
+     * (the ones that scroll or hide the overflow) and the viewport.
+     * The provided elements replace the ancestors but are still
+     * checked together with the viewport, e.g. the scrollable body of a modal.
      */
     collisionBoundary?: CollisionBoundary;
     /**
