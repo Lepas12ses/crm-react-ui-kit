@@ -120,15 +120,19 @@ const SelectPlayground = ({
         );
       };
 
+      /**
+       * The list lays over the button, so the button sits at the bottom
+       * of a taller box: the empty space above shows the list opened upward.
+       */
       if (isOpenedToTop) {
         return (
-          <div style={{ position: 'relative', height: 150 }}>
+          <div style={{ position: 'relative', height: 250 }}>
             <div
               style={{
                 position: 'absolute',
                 left: 24,
                 right: 24,
-                bottom: 24,
+                bottom: 0,
               }}
             >
               <Select {...selectProps} isDefaultOpen theme={SelectRootTheme}>

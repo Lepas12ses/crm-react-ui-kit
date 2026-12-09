@@ -51,7 +51,7 @@ for (const props of combinations) {
           if (viewportSize) {
             await page.setViewportSize({
               width: viewportSize.width,
-              height: 150,
+              height: 250,
             });
           }
         }
@@ -74,7 +74,7 @@ for (const props of combinations) {
           if (viewportSize) {
             await page.setViewportSize({
               width: viewportSize.width,
-              height: 150,
+              height: 250,
             });
           }
         }
