@@ -30,6 +30,11 @@ export const combinations = multiCartesian<SelectTestProps>([
     defaultValue: [{ value: 'option1', option: 'Option 1' }],
   },
   {
+    isDefaultOpen: [true],
+    useHeightWrapper: [true],
+    hasFooter: [true],
+  },
+  {
     isOpenedToTop: [true],
   },
   {

@@ -67,6 +67,18 @@ describe('DropdownList', () => {
     expect(viewportRef.current).toContainElement(screen.getByText('Item 1'));
   });
 
+  it('should render the footer in the list box outside the scrollable viewport', () => {
+    const ref = createRef<HTMLDivElement>();
+    const viewportRef = createRef<HTMLDivElement>();
+
+    renderDropdownList({ ref, viewportRef, footer: 'Footer' });
+
+    const footer = screen.getByText('Footer');
+
+    expect(ref.current).toContainElement(footer);
+    expect(viewportRef.current).not.toContainElement(footer);
+  });
+
   it('should render nothing when isOpened is false', () => {
     renderDropdownList({ isOpened: false });
 

@@ -82,26 +82,39 @@ export interface SelectTestProps {
   defaultValue?: SelectItem;
   useHeightWrapper?: boolean;
   isOpenedToTop?: boolean;
+  hasFooter?: boolean;
 }
 
-const SelectContent = ({ items }: { items: SelectItem[] }) => (
-  <>
-    <Select.Button theme={SelectButtonLightTheme} key="button">
-      <Select.Value placeholder="Select option" />
-      <Select.Arrow theme={SelectArrowTheme} />
-    </Select.Button>
-    <Select.List key="list" theme={ListTheme}>
-      {items.map((item, index) => (
-        <Select.Item
-          theme={SelectItemTheme}
-          key={item.value}
-          item={item}
-          index={index}
-        />
-      ))}
-    </Select.List>
-  </>
-);
+interface SelectContentProps {
+  items: SelectItem[];
+  hasFooter?: boolean;
+}
+
+const SelectContent = (props: SelectContentProps) => {
+  const { items, hasFooter } = props;
+
+  return (
+    <>
+      <Select.Button theme={SelectButtonLightTheme} key="button">
+        <Select.Value placeholder="Select option" />
+        <Select.Arrow theme={SelectArrowTheme} />
+      </Select.Button>
+      <Select.List key="list" theme={ListTheme}>
+        {items.map((item, index) => (
+          <Select.Item
+            theme={SelectItemTheme}
+            key={item.value}
+            item={item}
+            index={index}
+          />
+        ))}
+        {hasFooter ? (
+          <Select.ListFooter style={{ padding: 8 }}>Footer</Select.ListFooter>
+        ) : null}
+      </Select.List>
+    </>
+  );
+};
 
 const SelectPlayground = ({
   appearance,
@@ -109,12 +122,12 @@ const SelectPlayground = ({
   items,
 }: ComponentPlaygroundProps<SelectTestProps> & { items: SelectItem[] }) => (
   <ComponentPlayground<SelectTestProps> appearance={appearance} props={props}>
-    {({ useHeightWrapper, isOpenedToTop, ...selectProps }) => {
+    {({ useHeightWrapper, isOpenedToTop, hasFooter, ...selectProps }) => {
       const makeSelectContent = () => {
-        const content = <SelectContent items={items} />;
+        const content = <SelectContent items={items} hasFooter={hasFooter} />;
 
         return useHeightWrapper ? (
-          <div style={{ height: '110px' }}>{content}</div>
+          <div style={{ height: hasFooter ? '150px' : '110px' }}>{content}</div>
         ) : (
           content
         );
